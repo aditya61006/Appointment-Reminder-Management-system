@@ -2,52 +2,124 @@
 
 @section('content')
 
-    <h2>Create Reminder</h2>
+        <h2 class="mb-4">Create Reminder</h2>
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <div class="card p-4 shadow-sm">
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+        <div class="card p-4 shadow-sm">
 
-        <form action="#" method="">
-            @csrf
-            @method('POST')
-            <div class="mb-3">
-                <label class="form-label">Select Appointment</label>
+            <form action="{{ route('admin.reminders.store') }}" method="POST">
+                @csrf
 
-                <select name="appointment_id" class="form-select" required>
-                    <option value="">Choose Appointment</option>
 
-                    @foreach($appointments as $appointment)
-                        <option value="{{ $appointment->id }}">
-                            {{ $appointment->customer_name }}
-                            - {{ $appointment->appointment_date }}
-                            {{ $appointment->appointment_time }}
-                        </option>
-                    @endforeach
+                {{-- Selected Appointment Details --}}
+                <div class="card bg-light p-3 mb-4">
+                    <h5 class="mb-3">Selected Appointment</h5>
 
-                </select>
-            </div>
+                    <p>
+                        <strong>Customer:</strong>
+                        {{ $appointment->customer_name }}
+                    </p>
 
-            <div class="mb-3">
-                <label class="form-label">Reminder Date & Time</label>
+                    <p>
+                        <strong>Email:</strong>
+                        {{ $appointment->customer_email }}
+                    </p>
 
-                <input type="datetime-local" name="reminder_at" class="form-control" required>
-            </div>
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ $appointment->phone }}
+                    </p>
 
-            <div class="mb-3">
-                <label class="form-label">Reminder Message</label>
+                    <p>
+                        <strong>Appointment Date:</strong>
+                        {{ $appointment->appointment_date }}
+                    </p>
 
-                <textarea name="message" class="form-control" rows="3" placeholder="Enter reminder message"></textarea>
-            </div>
+                    <p class="mb-0">
+                        <strong>Appointment Time:</strong>
+                        {{ $appointment->appointment_time }}
+                    </p>
 
-            <button type="submit" class="btn btn-primary">
-                Save Reminder
-            </button>
+                    <input type="hidden" name="appointment_id" value="{{ $appointment->id }}">
+                </div>
 
-            <a href="{{ route('admin.reminders.index') }}" class="btn btn-secondary">
-                Cancel
-            </a>
+                {{-- Reminder Options --}}
+                <div class="mb-4">
 
-        </form>
+                    <label class="form-label fw-bold">
+                        Select Reminder Options
+                    </label>
 
-    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="reminder_types[]" value="15_minutes"
+                            id="15_minutes">
+
+                        <label class="form-check-label" for="15_minutes">
+                            15 Minutes Before
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="reminder_types[]" value="30_minutes"
+                            id="30_minutes">
+
+                        <label class="form-check-label" for="30_minutes">
+                            30 Minutes Before
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="reminder_types[]" value="1_hour" id="1_hour">
+
+                        <label class="form-check-label" for="1_hour">
+                            1 Hour Before
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="reminder_types[]" value="1_day" id="1_day">
+
+                        <label class="form-check-label" for="1_day">
+                            1 Day Before
+                        </label>
+                    </div>
+
+                </div>
+
+                {{-- Reminder Message --}}
+                <div class="mb-4">
+                    <label for="message" class="form-label fw-bold">
+                        Reminder Message
+                    </label>
+
+                    <textarea name="message" id="message" class="form-control" rows="4"
+                        placeholder="Enter reminder message (optional)"></textarea>
+                </div>
+
+                {{-- Buttons --}}
+                <button type="submit" class="btn btn-primary">
+                    Save Reminder
+                </button>
+
+                <a href="{{ route('admin.appointments.index') }}" class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
 
 @endsection

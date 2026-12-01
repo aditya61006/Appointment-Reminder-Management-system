@@ -62,7 +62,7 @@
                 <th>Date</th>
                 <th>Time</th>
                 <th>Status</th>
-                <th colspan="3" class="">Actions</th>
+                <th colspan="4" class="">Actions</th>
 
             </tr>
         </thead>
@@ -100,6 +100,14 @@
                                 Delete
                             </button>
                         </form>
+                    </td>
+                    <td>
+                        <a href="{{  route('admin.reminders.create', $appointment->id) }}" 
+                       class="btn btn-success btn-sm {{ in_array($appointment->status, ['completed', 'cancelled']) ? 'disabled' : '' }}"
+                         {{ in_array($appointment->status, ['completed', 'cancelled']) ? 'aria-disabled=true tabindex=-1' : '' }}>
+                              Create Reminder
+                        </a>
+
                     </td>
 
 

@@ -8,6 +8,7 @@ use App\Models\Reminder;
 use Illuminate\Support\Facades\Route;
 use PhpParser\Node\Expr\FuncCall;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 Route::get('/', function () {
     if (!Auth::guard('admin')->check()) {
@@ -52,9 +53,23 @@ Route::middleware('admin')->group(function (){
     Route::put('/admin/appointments/{id}',[AppointmentController::class,'update'])->name('admin.appointments.update');
     Route::get('/admin/appointments/{id}', [AppointmentController::class, 'delete'])->name('admin.appointments.delete');
     Route::get('/admin/appointments/{id}/view', [AppointmentController::class, 'view'])->name('admin.appointments.view');
+    
 
     Route::get('/admin/reminders',[ReminderController::class, 'index'])->name('admin.reminders.index');
-    Route::get('/admin/reminders/create', [ReminderController::class,'create'])->name('admin.reminders.create');
+    Route::get('/admin/reminders/{id}/create', [ReminderController::class,'create'])->name('admin.reminders.create');
+    Route::post('/admin/reminders', [ReminderController::class,'store'])->name('admin.reminders.store');
 
+
+    Route::get('/test',function (){
+        $response = Http::post('https://api.telegram.org/bot9036952792:AAEkhD85WaglCB7GJSYGo8VUaBH-0aEfm4c/sendMessage',
+        [
+                'chat_id' => 9150515914,
+                'text' => 'Hello! Telegram message from RAS.'
+
+            ]);
+        
+          return   $response->json();
+            
+    });
 });
 

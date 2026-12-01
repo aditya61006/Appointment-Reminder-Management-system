@@ -24,6 +24,7 @@ npm run dev
 
 
 
+
  Eloquent Model in laravel 
   ->  ORM = object-relational mapper feature.
   -> orm helps to insert data using PHP objects: 
@@ -40,3 +41,58 @@ npm run dev
         Find by ID   Admin::find(1)
         Update	    $admin->update()
         Delete	    $admin->delete()
+
+
+      10.  Create the Artisan command
+          php artisan make:command SendDueReminders
+
+
+
+
+------------------------------------------------------------------------------------------------------------
+1. Artisan commands for Scheduler
+Command	Explanation
+php artisan schedule:work	Starts the scheduler continuously in local development.
+php artisan schedule:run	Runs all scheduled tasks that are due at the current time.
+php artisan schedule:list	Displays all registered scheduled tasks and their next run times.
+php artisan schedule:clear-cache	Clears scheduler-related cache locks.
+php artisan list	Lists all available Artisan commands.
+
+2. Common scheduling methods
+These methods are used inside routes/console.php.
+Method	Explanation
+->everySecond()	Runs the task every second.
+->everyMinute()	Runs the task every minute.
+->everyTwoMinutes()	Runs every two minutes.
+->everyFiveMinutes()	Runs every five minutes.
+->everyTenMinutes()	Runs every ten minutes.
+->everyFifteenMinutes()	Runs every fifteen minutes.
+->everyThirtyMinutes()	Runs every thirty minutes.
+->hourly()	Runs once every hour.
+->hourlyAt(15)	Runs every hour at 15 minutes past the hour.
+->everyTwoHours()	Runs every two hours.
+->everyFourHours()	Runs every four hours.
+->daily()	Runs once every day at midnight.
+->dailyAt('13:00')	Runs every day at 1 PM.
+->twiceDaily(1, 13)	Runs twice daily at 1 AM and 1 PM.
+->weekly()	Runs once every week.
+->weeklyOn(1, '09:00')	Runs every Monday at 9 AM.
+->monthly()	Runs once a month.
+->monthlyOn(15, '09:00')	Runs on the 15th of every month at 9 AM.
+->quarterly()	Runs once every quarter.
+->yearly()	Runs once every year.
+->weekdays()	Runs Monday through Friday.
+->weekends()	Runs on Saturday and Sunday.
+
+3. Important scheduling control methods
+Method	Explanation
+->withoutOverlapping()	Prevents a task from starting again while its previous execution is still running.
+->onOneServer()	Ensures a scheduled task runs on only one server in a multi-server setup.
+->runInBackground()	Runs the scheduled command in the background.
+->evenInMaintenanceMode()	Allows the task to run during maintenance mode.
+->timezone('Asia/Kolkata')	Sets the timezone for the scheduled task.
+->appendOutputTo($file)	Appends command output to a specified file.
+->sendOutputTo($file)	Writes command output to a specified file, replacing previous content.
+->emailOutputTo($email)	Emails the command output to an address.
+->when($callback)	Runs the task only when a given condition is true.
+->skip($callback)	Skips the task when a given condition is true.

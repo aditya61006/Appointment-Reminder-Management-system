@@ -4,9 +4,7 @@
 
     <h2>Reminder Management</h2>
 
-    <a href="{{ route('admin.reminders.create') }}" class="btn btn-primary mb-3">
-        + Create Reminder
-    </a>
+   
 
     <table class="table table-bordered table-striped">
         <thead>
