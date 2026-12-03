@@ -21,8 +21,8 @@ php artisan serve
 9. Start frontend server in another terminal
 npm run dev
 
-
-
+10. clear the route cache:
+php artisan route:clear
 
 
  Eloquent Model in laravel 
@@ -106,28 +106,7 @@ https://api.telegram.org/bot<token>/METHOD_NAME.
 
 --------------------------------------------------------------------------------------------------------------
 
-Google Calendar API
-
-Google Calendar integration flow
-1. Google OAuth authorization
-   Laravel redirects the administrator to Google's authorization page.
-   
-2. Google callback
-   Google redirects back to Laravel with an authorization code.
-   
-3. Token generation
-   Laravel exchanges the authorization code for an access token and refresh token.
-   
-4. Token storage
-   Laravel securely stores tokens in MySQL.
-   
-5. Create Calendar Event
-   Laravel sends appointment details to Google Calendar API.
-   
-6. Update/Delete Calendar Event
-   Laravel uses the saved Google Event ID to update or delete the corresponding event.
-   
-
+Google Calendar API                                     DOCS link- https://developers.google.com/identity/protocols/oauth2/web-server?utm_source=chatgpt.com#httprest_3
 
 api  redirect to Google's authorization server
 
@@ -140,7 +119,7 @@ state=state_parameter_passthrough_value&
 redirect_uri=https%3A//developers.google.com/oauthplayground&
 client_id=client_id
 
-
+------------------------------------------------------------------------------------------------------------------------------------------
 
 
 Exchange authorization code for refresh and access tokens
@@ -155,3 +134,27 @@ Exchange authorization code for refresh and access tokens
                 'grant_type' => 'authorization_code',
             ]
         );
+------------------------------------------------------------------------------------------------------------------------------------------
+
+  Refresh an access token 
+
+
+            POST /token HTTP/1.1
+            Host: oauth2.googleapis.com
+            Content-Type: application/x-www-form-urlencoded
+            DPoP: DPOP_PROOF_JWT
+
+            client_id=your_client_id&
+            refresh_token=refresh_token&
+            grant_type=refresh_token
+
+Example :-
+
+  $response = Http::asForm()->post('https://oauth2.googleapis.com/token',[
+            'client_id' => '<GOOGLE_CALENDAR_CLIENT_ID>',
+            'client_secret' => '<GOOGLE_CALENDAR_CLIENT_SECRET>',
+            'refresh_token' => <refresh_token>,
+            'grant_type' => 'refresh_token',    
+        ]
+
+------------------------------------------------------------------------------------------------------------------------------------------

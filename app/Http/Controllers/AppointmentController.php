@@ -40,7 +40,11 @@ class AppointmentController extends Controller
           'description'=> 'nullable|string',
        ]);
 
-       Appointment::create($validate); // create query from appointment model 
+       $appointment = Appointment::create($validate); // create query from appointment model 
+
+        $googleCalendar = app(GoogleCalendarController::class);// Google Calendar controller call
+        $googleCalendar->createEvent($appointment->id);
+        
        return redirect()->route('admin.appointments.index')->with('success','Appointment created successfully');
        
 

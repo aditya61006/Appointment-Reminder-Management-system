@@ -20,6 +20,7 @@ return new class extends Migration
             $table->time('appointment_time');
             $table->string('status')->default('pending');
             $table->text('description')->nullable();
+            $table->string('google_event_id')->nullable();
             $table->timestamps();
         });
     }

@@ -12,5 +12,12 @@ class GoogleToken extends Model
         'expires_token',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'expires_at' => 'datetime',
+        ];
+    }
+
     
 }

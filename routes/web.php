@@ -56,12 +56,15 @@ Route::middleware('admin')->group(function (){
     Route::get('/admin/appointments/{id}/view', [AppointmentController::class, 'view'])->name('admin.appointments.view');
     
 
+
     Route::get('/admin/reminders',[ReminderController::class, 'index'])->name('admin.reminders.index');
     Route::get('/admin/reminders/{id}/create', [ReminderController::class,'create'])->name('admin.reminders.create');
     Route::post('/admin/reminders', [ReminderController::class,'store'])->name('admin.reminders.store');
-    Route::get('/google-calendar/connect',[GoogleCalendarController::class,'googleConnection'])->name('google.calendar.connect');
 
+
+    Route::get('/google-calendar/connect',[GoogleCalendarController::class,'googleConnection'])->name('google.calendar.connect');
     Route::get('/google-calendar/callback',[GoogleCalendarController::class, 'callback'])->name('google.calendar.callback');
+    Route::get('/google-calendar/create-event/{appointmentId}',[GoogleCalendarController::class,'createEvent'])->name('google.calender.create');
 
     });
     
