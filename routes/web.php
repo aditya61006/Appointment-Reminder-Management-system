@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\GoogleCalendarController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\UserController;
 use App\Models\Reminder;
@@ -51,15 +52,19 @@ Route::middleware('admin')->group(function (){
     Route::post('/admin/appointments', [AppointmentController::class, 'store'])->name('admin.appointments.store');
     Route::get('/admin/appointments/{id}/edit', [AppointmentController::class, 'edit'])->name('admin.appointments.edit');
     Route::put('/admin/appointments/{id}',[AppointmentController::class,'update'])->name('admin.appointments.update');
-    Route::get('/admin/appointments/{id}', [AppointmentController::class, 'delete'])->name('admin.appointments.delete');
+    Route::delete('/admin/appointments/{id}', [AppointmentController::class, 'delete'])->name('admin.appointments.delete');
     Route::get('/admin/appointments/{id}/view', [AppointmentController::class, 'view'])->name('admin.appointments.view');
     
 
     Route::get('/admin/reminders',[ReminderController::class, 'index'])->name('admin.reminders.index');
     Route::get('/admin/reminders/{id}/create', [ReminderController::class,'create'])->name('admin.reminders.create');
     Route::post('/admin/reminders', [ReminderController::class,'store'])->name('admin.reminders.store');
+    Route::get('/google-calendar/connect',[GoogleCalendarController::class,'googleConnection'])->name('google.calendar.connect');
 
+    Route::get('/google-calendar/callback',[GoogleCalendarController::class, 'callback'])->name('google.calendar.callback');
 
+    });
+    
     Route::get('/test',function (){
         $response = Http::post('https://api.telegram.org/bot9036952792:AAEkhD85WaglCB7GJSYGo8VUaBH-0aEfm4c/sendMessage',
         [
@@ -71,5 +76,5 @@ Route::middleware('admin')->group(function (){
           return   $response->json();
             
     });
-});
+
 

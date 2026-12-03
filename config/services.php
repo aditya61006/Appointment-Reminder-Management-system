@@ -13,6 +13,11 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'google' =>[
+        'client_id'=>env('GOOGLE_CALENDAR_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CALENDAR_CLIENT_SECRET'),
+        'redirect' =>env('GOOGLE_CALENDAR_REDIRECT_URI')
+    ],
 
     'telegram'=>[
         'bot_token' =>env('TELEGRAM_BOT_TOKEN'),

@@ -8,5 +8,5 @@ use Illuminate\Support\Facades\Schedule;
 //     $this->comment(Inspiring::quote());
 // })->purpose('Display an inspiring quote')->everyFifteenSeconds();
 
-Schedule::command('reminder:send-reminder')->everyMinute();
 
+Schedule::command('reminders:send-reminder')->everyMinute()->withoutOverlapping();
