@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-
+use App\Http\Controllers\GoogleCalendarController;
 class AppointmentController extends Controller
 {
     public function index(Request $request)
@@ -57,6 +57,7 @@ class AppointmentController extends Controller
 
     public function update(Request $request, $id ){
         $appointment = Appointment::findOrFail($id);
+
         $validate = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_email'=> 'required|email',
@@ -68,8 +69,9 @@ class AppointmentController extends Controller
         ]);
 
         // error_log($appointment); 
-        $appointment->update($validate);  
-
+        $appointment->update($validate);
+        $googleCalendar = app(GoogleCalendarController::class);// Google Calendar controller call
+        $googleCalendar->updateEvent($appointment->id);
         return redirect()->route('admin.appointments.index')->with('success','Appointment update successfully!');
     }
 
@@ -80,8 +82,11 @@ class AppointmentController extends Controller
 
     public function delete($id){
         $appointment = Appointment::findOrFail($id);
-        $appointment->delete();
 
+        $googleCalendar = app(GoogleCalendarController::class);// Google Calendar controller call
+        $googleCalendar->deleteEvent($appointment->id);
+        
+        $appointment->delete();
         return redirect()->route('admin.appointments.index')->with('success','Appointment cancelled successfully!');
     }
 }
