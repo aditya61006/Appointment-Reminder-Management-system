@@ -65,6 +65,7 @@ Route::middleware('admin')->group(function (){
     Route::get('/google-calendar/connect',[GoogleCalendarController::class,'googleConnection'])->name('google.calendar.connect');
     Route::get('/google-calendar/callback',[GoogleCalendarController::class, 'callback'])->name('google.calendar.callback');
     // Route::get('/google-calendar/create-event/{appointmentId}',[GoogleCalendarController::class,'createEvent'])->name('google.calender.create');
+    Route::post('/google-calendar/disconnect',[GoogleCalendarController::class, 'disconnect'])->name('google.calendar.disconnect');
 
     });
     

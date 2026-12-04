@@ -36,11 +36,7 @@
                         </a>
                     </li>
 
-                    <li class="nav-item mb-3">
-                        <a href="#" class="nav-link text-white">
-                            Settings
-                        </a>
-                    </li>
+                    
 
                 </ul>
 
@@ -54,6 +50,7 @@
                     <span class="navbar-brand">
                         Appointment Management
                     </span>
+                    
                     <form action="{{ route('admin.logout') }}" method="POST">
                         @csrf
 

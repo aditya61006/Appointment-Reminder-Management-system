@@ -143,4 +143,11 @@ class GoogleCalendarController extends Controller
         $response = Http::withToken($token->access_token)->delete('https://www.googleapis.com/calendar/v3/calendars/primary/events/'.$appointment->google_event_id);
         return $response->json();
     }
+
+    public function disconnect()
+    {
+        GoogleToken::truncate();
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Google Calendar disconnected successfully!');
+    }
 }
