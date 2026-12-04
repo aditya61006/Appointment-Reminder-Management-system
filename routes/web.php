@@ -64,20 +64,10 @@ Route::middleware('admin')->group(function (){
 
     Route::get('/google-calendar/connect',[GoogleCalendarController::class,'googleConnection'])->name('google.calendar.connect');
     Route::get('/google-calendar/callback',[GoogleCalendarController::class, 'callback'])->name('google.calendar.callback');
-    Route::get('/google-calendar/create-event/{appointmentId}',[GoogleCalendarController::class,'createEvent'])->name('google.calender.create');
+    // Route::get('/google-calendar/create-event/{appointmentId}',[GoogleCalendarController::class,'createEvent'])->name('google.calender.create');
 
     });
     
-    Route::get('/test',function (){
-        $response = Http::post('https://api.telegram.org/bot9036952792:AAEkhD85WaglCB7GJSYGo8VUaBH-0aEfm4c/sendMessage',
-        [
-                'chat_id' => 9150515914,
-                'text' => 'Hello! Telegram message from RAS.'
-
-            ]);
-        
-          return   $response->json();
-            
-    });
+    
 
 

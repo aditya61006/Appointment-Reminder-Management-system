@@ -86,7 +86,33 @@ class GoogleCalendarController extends Controller
         
     }
 
-    private function refreshToken($token){
+    public function updateEvent($appointment_id){
+        $appointment = Appointment::findOrFail($appointment_id);
+        $startTime = Carbon::parse($appointment->appointment_date.''.$appointment->appointment_time,'Asia/Kolkata');
+        $endTime  = $startTime->copy()->addHour();
+        
+
+        $token = GoogleToken::first();
+
+        if($token->expires_at <= now()){
+            $token->access_token = GoogleCalendarController::refreshToken($token);
+        }
+        $response = Http::withToken($token->access_token)->patch('https://www.googleapis.com/calendar/v3/calendars/primary/events/'.$appointment->google_event_id,[
+            'summary' => 'Appointment - ' . $appointment->customer_name,
+            'description' => $appointment->description ?? 'Appointment',
+            'start' => [
+                'dateTime' => $startTime->toRfc3339String(),
+                'timeZone' => 'Asia/Kolkata',
+            ],
+            'end' => [
+                'dateTime' => $endTime->toRfc3339String(),
+                'timeZone' => 'Asia/Kolkata',
+            ],
+        ]);
+        return $response->json();
+    }
+
+    public function refreshToken($token){
     $response = Http::asForm()->post('https://oauth2.googleapis.com/token',[
             'client_id' => config('services.google.client_id'),
             'client_secret' => config('services.google.client_secret'),
@@ -104,4 +130,17 @@ class GoogleCalendarController extends Controller
 
     return $data['access_token'];
 }
+    public function deleteEvent($appointment_id){
+        $appointment = Appointment::findOrFail($appointment_id);
+
+        
+
+        $token = GoogleToken::first();
+        if(now()>= $token->expires_at){
+            $token->access_token = GoogleCalendarController::refreshToken($token);
+                    }
+
+        $response = Http::withToken($token->access_token)->delete('https://www.googleapis.com/calendar/v3/calendars/primary/events/'.$appointment->google_event_id);
+        return $response->json();
+    }
 }
