@@ -29,7 +29,7 @@ class SendReminders extends Command
         $reminders = Reminder::where('status', 'pending')
             ->where('reminder_at', '<=', now())
             ->with('appointment')->get();
-
+        $this->info('Due reminders found: ' . $reminders->count());
         foreach ($reminders as $reminder) {
             $appointment = $reminder->appointment;
 

@@ -61,7 +61,7 @@ class ReminderController extends Controller
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'reminder_types' => 'One or more selected reminder times have already passed.'
+                        'reminder_types' => 'Selected reminder times have already passed.'
                     ]);
             }
 
