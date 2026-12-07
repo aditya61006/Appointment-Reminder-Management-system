@@ -1,131 +1,105 @@
 @extends('admin.layouts.app')
 
+@section('title', 'Dashboard')
+
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
+    <div class="page-heading">
         <div>
-            <h3>Welcome to Admin Dashboard</h3>
-
-            <p class="text-muted mb-0">
-                Manage your appointments and reminders here.
-            </p>
+            <h1>Dashboard</h1>
+            <p>Welcome back. Here is an overview of your appointments.</p>
         </div>
-
-        <div>
+        <div class="d-flex align-items-center flex-wrap gap-3">
             @if(\App\Models\GoogleToken::where('id', 1)->exists())
-
-                <p class="text-success mb-2">
-                    Google Calendar Connected
-                </p>
+                <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">
+                    Google Calendar connected
+                </span>
                 <form action="{{ route('google.calendar.disconnect') }}" method="POST">
                     @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
-                    Disconnect
-                </button>
+                    <button type="submit" class="btn btn-outline-secondary">Disconnect</button>
                 </form>
             @else
-                <p class="text-danger mb-2">
-                    Google Calendar Not Connected
-                </p>
-
-                <a href="{{ route('google.calendar.connect') }}" class="btn btn-primary">
-                    Connect 
-                </a>
+                <span class="badge rounded-pill bg-light text-secondary border px-3 py-2">
+                    Google Calendar not connected
+                </span>
+                <a href="{{ route('google.calendar.connect') }}" class="btn btn-primary">Connect calendar</a>
             @endif
         </div>
-
     </div>
 
-
-    <!-- Statistics Cards -->
-    <div class="row mt-4">
-
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0">
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <section class="admin-card h-100">
                 <div class="card-body">
-                    <h6 class="text-muted">Total Appointments</h6>
-                    <h2>{{ $totalAppointments }}</h2>
+                    <p class="text-muted small fw-semibold mb-2">Total appointments</p>
+                    <p class="h2 fw-semibold mb-0">{{ $totalAppointments }}</p>
                 </div>
-            </div>
+            </section>
         </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0">
+        <div class="col-sm-6 col-xl-3">
+            <section class="admin-card h-100">
                 <div class="card-body">
-                    <h6 class="text-muted">Today's Appointments</h6>
-                    <h2>{{$todaysAppointments}}</h2>
+                    <p class="text-muted small fw-semibold mb-2">Today's appointments</p>
+                    <p class="h2 fw-semibold mb-0">{{ $todaysAppointments }}</p>
                 </div>
-            </div>
+            </section>
         </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0">
+        <div class="col-sm-6 col-xl-3">
+            <section class="admin-card h-100">
                 <div class="card-body">
-                    <h6 class="text-muted">Pending Appointments</h6>
-                    <h2>{{ $pendingAppointments }}</h2>
+                    <p class="text-muted small fw-semibold mb-2">Pending</p>
+                    <p class="h2 fw-semibold mb-0">{{ $pendingAppointments }}</p>
                 </div>
-            </div>
+            </section>
         </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card shadow-sm border-0">
+        <div class="col-sm-6 col-xl-3">
+            <section class="admin-card h-100">
                 <div class="card-body">
-                    <h6 class="text-muted">Completed Appointments</h6>
-                    <h2>{{ $completedAppointments }}</h2>
+                    <p class="text-muted small fw-semibold mb-2">Completed</p>
+                    <p class="h2 fw-semibold mb-0">{{ $completedAppointments }}</p>
                 </div>
-            </div>
+            </section>
         </div>
-
     </div>
 
-    <!-- Recent Appointments -->
-    <div class="card shadow-sm border-0 mt-4">
-
-        <div class="card-body">
-
-            <h5 class="mb-3">Recent Appointments</h5>
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered table-hover">
-
-                    <thead class="table-light">
-
-                        <tr>
-                            <th>S.no.</th>
-                            <th>Customer Name</th>
-                            <th>Appointment Date</th>
-                            <th>Time</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
+    <section class="admin-card">
+        <div class="card-body border-bottom">
+            <h2 class="admin-card-title">Recent appointments</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">No.</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Appointment date</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
                     @forelse($recentAppointments as $apmt)
                         <tr>
-                            <td>{{$loop->iteration}}</td>
-                            <td>{{$apmt->customer_name}}</td>
+                            <td class="text-muted">{{ $loop->iteration }}</td>
+                            <td class="fw-semibold">{{ $apmt->customer_name }}</td>
                             <td>{{ $apmt->appointment_date }}</td>
                             <td>{{ $apmt->appointment_time }}</td>
-                            <td><span class="badge bg-warning">{{ $apmt->status }}</span></td>
+                            <td>
+                                @if($apmt->status == 'pending')
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Pending</span>
+                                @elseif($apmt->status == 'completed')
+                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Completed</span>
+                                @elseif($apmt->status == 'cancelled')
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Cancelled</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center">
-                                No appointments found.
-                            </td>
+                            <td colspan="5" class="admin-empty">No appointments to show yet.</td>
                         </tr>
                     @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                </tbody>
+            </table>
         </div>
-
-    </div>
-
-
+    </section>
 @endsection
