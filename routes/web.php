@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\GoogleCalendarController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
 use App\Models\Reminder;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,12 @@ Route::middleware('admin')->group(function (){
     // Route::get('/google-calendar/create-event/{appointmentId}',[GoogleCalendarController::class,'createEvent'])->name('google.calender.create');
     Route::post('/google-calendar/disconnect',[GoogleCalendarController::class, 'disconnect'])->name('google.calendar.disconnect');
 
+
+
+    Route::get('/admin/settings', [SettingsController::class, 'index'])->name('admin.settings');
+    Route::put('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
+    Route::put('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
+    Route::put('/admin/settings/password', [SettingsController::class, 'updatePassword'])->name('admin.settings.password');
     });
     
     
