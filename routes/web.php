@@ -39,7 +39,8 @@ Route::get('/', function () {
 
 Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
 Route::post('/admin/authenticate', [AdminController::class, 'authenticate'])->name('admin.authenticate');
-
+Route::get('/admin/verify-otp', [AdminController::class, 'showOtpForm'])->name('admin.otp.form');
+Route::post('/admin/verify-otp', [AdminController::class, 'verifyOtp'])->name('admin.otp.verify');
 
 Route::middleware('admin')->group(function (){
     
