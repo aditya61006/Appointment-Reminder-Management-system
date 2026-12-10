@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;    
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 class SettingsController extends Controller
 {
     public function index(){
@@ -18,7 +19,20 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:admins,email,' . $admin->id,
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        if ($request->hasFile('avatar')) {
+
+            // delete old profile pic
+            if ($admin->avatar) {
+                Storage::disk('public')->delete($admin->avatar);
+            }
+
+            // store new profile pic
+            $validated['avatar'] = $request->file('avatar')
+                ->store('avatars', 'public');
+        }
 
         $admin->update($validated);
 
@@ -47,5 +61,6 @@ class SettingsController extends Controller
         return back()->with('success', 'Password changed successfully!');
     }
 
+    
 }
 

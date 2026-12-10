@@ -20,7 +20,7 @@ class AdminController extends Controller
    }
 
     //  admin authentication to check login credentials 
-
+    
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([

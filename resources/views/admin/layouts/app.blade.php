@@ -389,8 +389,26 @@
             
             <aside class="col-lg-2 admin-sidebar">
                 <a class="admin-brand" href="{{ route('admin.dashboard') }}">
-                    <span class="admin-brand-mark" aria-hidden="true">A</span>
-                    <span>Appointment Manager</span>
+                    @php
+                        $layoutAdmin = auth('admin')->user();
+                    @endphp
+                    
+                    <div class="d-flex align-items-center gap-2 ">
+                    
+                        @if($layoutAdmin && $layoutAdmin->avatar)
+                            <img src="{{ asset('storage/' . $layoutAdmin->avatar) }}" alt="Admin Profile" class="rounded-circle" width="45"
+                                height="45" style="object-fit: cover;">
+                        @else
+                            <img src="https://ui-avatars.com/api/?name={{ urlencode($layoutAdmin->name ?? 'Admin') }}" alt="Admin Profile"
+                                class="rounded-circle" width="45" height="45">
+                        @endif
+                    
+                        <div>
+                            <strong>{{ $layoutAdmin->name ?? 'Admin' }}</strong>
+                            <div class="text-muted small">Administrator</div>
+                        </div>
+                    
+                    </div>
                     
                 </a>
 
