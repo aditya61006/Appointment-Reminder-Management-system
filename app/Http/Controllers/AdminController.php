@@ -1,11 +1,11 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Password;
+use Illuminate\Auth\Events\PasswordReset;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use App\Models\Admin;
 use App\Mail\LoginOtpMail;
 use Illuminate\Support\Facades\Cache;
@@ -66,8 +66,6 @@ class AdminController extends Controller
 
         return view('admin.verify-otp');
     }
-
-
 
     public function verifyOtp(Request $request)
     {
@@ -156,5 +154,56 @@ class AdminController extends Controller
       return  redirect()->route('admin.login');
     }
 
+
+    public function showForgotPassword()
+    {
+        return view('admin.forgot-password');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $status = Password::broker('admins')->sendResetLink(
+            $request->only('email')
+        );
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('success', __($status))
+            : back()->withErrors(['email' => __($status)]);
+    }
+
+    public function showResetPassword(Request $request, $token)
+    {
+        return view('admin.reset-password', [
+            'token' => $token,
+            'email' => $request->email,
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $status = Password::broker('admins')->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($admin, $password) {
+                $admin->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
+
+                event(new PasswordReset($admin));
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET ? redirect()->route('admin.login')->with('success', __($status))
+            : back()->withErrors(['email' => [__($status)]]);
+    }
 }
 

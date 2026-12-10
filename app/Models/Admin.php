@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Models;
-
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-
+use App\Notifications\AdminResetPasswordNotification;
 class Admin extends Authenticatable
 {
+    use Notifiable;
     protected $fillable = [
         'name',
         'email',
@@ -15,5 +16,12 @@ class Admin extends Authenticatable
     protected $hidden = [
         'password',
     ];
-    
+
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new AdminResetPasswordNotification($token));
+    }
+
+
 }
