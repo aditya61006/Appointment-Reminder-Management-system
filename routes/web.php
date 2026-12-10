@@ -41,14 +41,19 @@ Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login
 Route::post('/admin/authenticate', [AdminController::class, 'authenticate'])->name('admin.authenticate');
 Route::get('/admin/verify-otp', [AdminController::class, 'showOtpForm'])->name('admin.otp.form');
 Route::post('/admin/verify-otp', [AdminController::class, 'verifyOtp'])->name('admin.otp.verify');
+Route::get('/admin/forgot-password', [AdminController::class, 'showForgotPassword'])->name('admin.password.request');
+Route::post('/admin/forgot-password', [AdminController::class, 'sendResetLink'])->name('admin.password.email');
+Route::get('/admin/reset-password/{token}', [AdminController::class, 'showResetPassword'])->name('admin.password.reset');
+Route::post('/admin/reset-password', [AdminController::class, 'resetPassword'])->name('admin.password.update');
+
+
 
 Route::middleware('admin')->group(function (){
     
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-
-
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
-
+ 
+    
     Route::get('/admin/appointments', [AppointmentController::class, 'index'])->name('admin.appointments.index');
     Route::get('/admin/appointment/create',[AppointmentController::class,'create'])->name('admin.appointments.create');
     Route::post('/admin/appointments', [AppointmentController::class, 'store'])->name('admin.appointments.store');
