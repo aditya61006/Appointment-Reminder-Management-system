@@ -16,7 +16,7 @@
             <h3 class="text-center mb-3">Verify Your Email</h3>
 
             <p class="text-muted text-center">
-                Enter the six-digit OTP sent to your registered email.
+                Enter the six-digit OTP sent to your registered email .
             </p>
 
             @if(session('success'))

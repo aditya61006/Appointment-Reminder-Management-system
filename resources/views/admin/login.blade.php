@@ -105,11 +105,17 @@
                         autocomplete="username" required autofocus>
                     @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
+
                 <div class="mb-4">
                     <label for="password" class="form-label">Password</label>
                     <input id="password" type="password" name="password"
                         class="form-control @error('password') is-invalid @enderror"
                         placeholder="Enter your password" autocomplete="current-password" required>
+                <div class="text-end mb-3">
+                            <a href="{{ route('admin.password.request') }}" class="text-decoration-none">
+                                Forgot Password?
+                            </a>
+                </div>
                     @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Sign in</button>
