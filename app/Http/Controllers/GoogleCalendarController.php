@@ -29,7 +29,6 @@ class GoogleCalendarController extends Controller
        
     }
 
-    // Receives Google's authorization code and exchanges it for access tokens.
     public function callback(Request $request){
 
 

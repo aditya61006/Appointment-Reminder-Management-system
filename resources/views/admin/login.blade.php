@@ -119,6 +119,17 @@
                     @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                <div class="text-center my-3">
+                    <span>OR</span>
+                </div>
+                <a href="{{ route('google.login') }}" class="btn btn-outline-dark w-100">
+                    <i class="bi bi-google me-2"></i>
+                    Continue with Google
+                </a>
+                <div class="text-center mt-3">
+                    Don't have an account?
+                    <a href="{{ route('admin.register') }}">Register</a>
+                </div>
             </form>
         </section>
     </main>

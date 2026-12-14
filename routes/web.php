@@ -39,13 +39,13 @@ Route::get('/', function () {
 
 Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
 Route::post('/admin/authenticate', [AdminController::class, 'authenticate'])->name('admin.authenticate');
-Route::get('/admin/verify-otp', [AdminController::class, 'showOtpForm'])->name('admin.otp.form');
-Route::post('/admin/verify-otp', [AdminController::class, 'verifyOtp'])->name('admin.otp.verify');
 Route::get('/admin/forgot-password', [AdminController::class, 'showForgotPassword'])->name('admin.password.request');
 Route::post('/admin/forgot-password', [AdminController::class, 'sendResetLink'])->name('admin.password.email');
 Route::get('/admin/reset-password/{token}', [AdminController::class, 'showResetPassword'])->name('admin.password.reset');
 Route::post('/admin/reset-password', [AdminController::class, 'resetPassword'])->name('admin.password.update');
-
+// Admin Registration
+Route::get('/admin/register', [AdminController::class, 'showRegister'])->name('admin.register');
+Route::post('/admin/register', [AdminController::class, 'register'])->name('admin.register.store');
 
 
 Route::middleware('admin')->group(function (){
@@ -82,6 +82,6 @@ Route::middleware('admin')->group(function (){
     Route::put('/admin/settings/password', [SettingsController::class, 'updatePassword'])->name('admin.settings.password');
     });
     
-    
-
+    Route::get('/auth/google', [AdminController::class, 'redirectToGoogle'])->name('google.login');
+    Route::get('/auth/google/callback',[AdminController::class, 'handleGoogleCallback'])->name('google.callback');
 

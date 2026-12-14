@@ -113,7 +113,7 @@ https://api.telegram.org/botYOUR_BOT_TOKEN/getupdates
 
 Google Calendar API                                     DOCS link- https://developers.google.com/identity/protocols/oauth2/web-server?utm_source=chatgpt.com#httprest_3
 
-api  redirect to Google's authorization server and will return a auth code .
+1. api  redirect to Google's authorization server and will return a auth code .
 
         api =  https://accounts.google.com/o/oauth2/v2/auth?
         scope=https%3A//www.googleapis.com/auth/drive.metadata.readonly%20https%3A//www.googleapis.com/auth/calendar.readonly&
@@ -123,6 +123,8 @@ api  redirect to Google's authorization server and will return a auth code .
         state=state_parameter_passthrough_value&
         redirect_uri=https%3A//developers.google.com/oauthplayground&
         client_id=client_id
+
+        
 
     Example-
         $state = Str::random(40);
@@ -136,11 +138,11 @@ api  redirect to Google's authorization server and will return a auth code .
             'prompt'=> 'consent',
             'state'=> $state
         ];
-        $url = 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($params);  // Admin signs in and grants permission.
+        $url = 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($params); // Admin signs in and grants permission.
         
         return redirect()->away($url);
 
-------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 Exchange authorization code for refresh and access tokens
@@ -154,6 +156,9 @@ Exchange authorization code for refresh and access tokens
         client_id=your_client_id&
         redirect_uri=https%3A//developers.google.com/oauthplayground&
         grant_type=authorization_code 
+
+
+        
 
 
 Example-
@@ -242,3 +247,16 @@ Example -
         .$appointment->google_event_id);
 
 
+-----------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Api for integrating login with google 
+
+    https://accounts.google.com/o/oauth2/v2/auth?
+    scope=https%3A//www.googleapis.com/auth/drive.metadata.readonly%20https%3A//www.googleapis.com/auth/calendar.readonly&
+    access_type=offline&
+    include_granted_scopes=true&
+    response_type=code&
+    state=state_parameter_passthrough_value&
+    redirect_uri=https%3A//developers.google.com/oauthplayground&
+    client_id=client_id

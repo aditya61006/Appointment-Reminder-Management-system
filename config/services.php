@@ -16,7 +16,8 @@ return [
     'google' =>[
         'client_id'=>env('GOOGLE_CALENDAR_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CALENDAR_CLIENT_SECRET'),
-        'redirect' =>env('GOOGLE_CALENDAR_REDIRECT_URI')
+        'redirect' =>env('GOOGLE_CALENDAR_REDIRECT_URI'),
+        'login_redirect'=>env('GOOGLE_REDIRECT_URI')
     ],
 
     'telegram'=>[

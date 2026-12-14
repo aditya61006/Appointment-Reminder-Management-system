@@ -12,6 +12,7 @@ class Admin extends Authenticatable
         'email',
         'password', 
         'avatar',
+        'google_id',
     ];
 
     protected $hidden = [

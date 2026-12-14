@@ -6,11 +6,9 @@ use Illuminate\Auth\Events\PasswordReset;
 use App\Models\Appointment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use App\Models\Admin;
-use App\Mail\LoginOtpMail;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
+use App\Models\Admin;
+use Illuminate\Support\Str;
 class AdminController extends Controller
 {
 
@@ -20,7 +18,7 @@ class AdminController extends Controller
    }
 
     //  admin authentication to check login credentials 
-    
+
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
@@ -28,111 +26,18 @@ class AdminController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        if (Auth::guard('admin')->attempt($credentials)) {
 
-        $admin = Admin::where('email', $credentials['email'])->first();
+            $request->session()->regenerate();
 
-
-        $otp = (string) random_int(100000, 999999);
-
-
-        Cache::put('admin_login_otp_' . $admin->id, [
-            'hash' => Hash::make($otp),
-            'attempts' => 0,
-            'expires_at' => now()->addMinutes(5)->timestamp,
-        ], now()->addMinutes(5));
-        
-        $request->session()->put('admin_otp_pending_id', $admin->id);
-
-        try {
-            // Send OTP to admin email
-            Mail::to($admin->email)->send(new LoginOtpMail($otp));
-        } catch (\Exception $e) {
-            Cache::forget('admin_login_otp_' . $admin->id);
-            $request->session()->forget('admin_otp_pending_id');
-
-            return back()->with('error', 'Unable to send OTP. Please try again.');
+            return redirect()->route('admin.dashboard');
         }
 
-        return redirect()->route('admin.otp.form')
-            ->with('success', 'OTP sent to your registered email address.');
+        return back()
+            ->withErrors(['email' => 'Invalid email or password.'])
+            ->onlyInput('email');
     }
 
-    public function showOtpForm(Request $request)
-    {
-        if (!$request->session()->has('admin_otp_pending_id')) {
-            return redirect()->route('admin.login')
-                ->with('error', 'Please login first.');
-        }
-
-        return view('admin.verify-otp');
-    }
-
-    public function verifyOtp(Request $request)
-    {
-        $request->validate([
-            'otp' => ['required', 'digits:6'],
-        ]);
-
-        $adminId = $request->session()->get('admin_otp_pending_id');
-
-        if (!$adminId) {
-            return redirect()->route('admin.login')
-                ->with('error', 'Please login again.');
-        }
-
-        $cacheKey = 'admin_login_otp_' . $adminId;
-        $otpData = Cache::get($cacheKey);
-
-        if (!$otpData || now()->timestamp > $otpData['expires_at']) {
-            Cache::forget($cacheKey);
-            $request->session()->forget('admin_otp_pending_id');
-
-            return redirect()->route('admin.login')
-                ->with('error', 'OTP expired. Please login again.');
-        }
-
-        // Check maximum attempts
-        if ($otpData['attempts'] >= 5) {
-            Cache::forget($cacheKey);
-            $request->session()->forget('admin_otp_pending_id');
-
-            return redirect()->route('admin.login')
-                ->with('error', 'Too many incorrect attempts. Please login again.');
-        }
-
-        // Verify entered OTP
-        if (!Hash::check($request->otp, $otpData['hash'])) {
-
-            $otpData['attempts']++;
-
-            $remainingSeconds = max(1, $otpData['expires_at'] - now()->timestamp);
-
-            Cache::put($cacheKey, $otpData, $remainingSeconds);
-
-            return back()->with('error', 'Incorrect OTP. Please try again.');
-        }
-
-        // OTP correct: log in admin
-        $admin = Admin::find($adminId);
-
-        if (!$admin) {
-            Cache::forget($cacheKey);
-            $request->session()->forget('admin_otp_pending_id');
-
-            return redirect()->route('admin.login')
-                ->with('error', 'Admin account not found.');
-        }
-
-        Auth::guard('admin')->login($admin);
-
-        $request->session()->regenerate();
-
-        Cache::forget($cacheKey);
-        $request->session()->forget('admin_otp_pending_id');
-
-        return redirect()->route('admin.dashboard')
-            ->with('success', 'Login successful!');
-    }
 
     //  admin dashboard method 
     public function dashboard(){
@@ -205,5 +110,134 @@ class AdminController extends Controller
         return $status === Password::PASSWORD_RESET ? redirect()->route('admin.login')->with('success', __($status))
             : back()->withErrors(['email' => [__($status)]]);
     }
+
+    public function showRegister()
+    {
+        return view('admin.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:admins,email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        Admin::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return redirect()->route('admin.login')
+            ->with('success', 'Account created successfully. Please login.');
+    }
+
+    public function redirectToGoogle()
+{
+    $params = [
+        'client_id' => config('services.google.client_id'),
+        'redirect_uri' => config('services.google.login_redirect'),
+        'response_type' => 'code',
+        'scope' => 'openid email profile',
+        'prompt' => 'select_account',
+    ];
+
+    $url = 'https://accounts.google.com/o/oauth2/v2/auth?'
+        . http_build_query($params);
+
+    return redirect()->away($url);
 }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        $code = $request->query('code');
+
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://oauth2.googleapis.com/token',
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'code' => $code,
+                'client_id' => config('services.google.client_id'),
+                'client_secret' => config('services.google.client_secret'),
+                'redirect_uri' => config('services.google.login_redirect'),
+                'grant_type' => 'authorization_code',
+            ]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/x-www-form-urlencoded',
+            ],
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+
+
+        $tokenData = json_decode($response, true);
+        print_r($tokenData);
+
+        // getting user information 
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://www.googleapis.com/oauth2/v2/userinfo',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $tokenData['access_token'],
+            ],
+        ]);
+
+        $userResponse = curl_exec($ch);
+        $googleUser = json_decode($userResponse, true);
+
+        if (
+            empty($googleUser['email']) ||
+            empty($googleUser['verified_email'])
+        ) {
+
+            return redirect()->route('admin.login')
+                ->with('error', 'Please use a verified Google email.');
+        }
+
+        $admin = Admin::where('google_id', $googleUser['id'])->first();
+
+        if (!$admin) {
+            $admin = Admin::where('email', $googleUser['email'])->first();
+
+            if ($admin) {
+                if ($admin->google_id && $admin->google_id !== $googleUser['id']) {
+                    return redirect()->route('admin.login')
+                        ->with('error', 'This account is linked to another Google account.');
+                }
+
+                $admin->google_id = $googleUser['id'];
+                $admin->save();
+            }
+        }
+
+        if (!$admin) {
+            $admin = Admin::create([
+                'name' => $googleUser['name'] ?? 'Google User',
+                'email' => $googleUser['email'],
+                'google_id' => $googleUser['id'],
+                'password' => Hash::make(Str::random(40)),
+            ]);
+        }
+
+        Auth::guard('admin')->login($admin);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
+    }
+
+    
+}
+
 
