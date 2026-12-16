@@ -174,9 +174,6 @@ class AdminController extends Controller
         ]);
 
         $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-
 
         $tokenData = json_decode($response, true);
         print_r($tokenData);
@@ -237,7 +234,126 @@ class AdminController extends Controller
         return redirect()->route('admin.dashboard');
     }
 
-    
+    public function redirectToGithub()
+    {
+
+        $params = [
+            'client_id' => config('services.github.client_id'),
+            'redirect_uri' => config('services.github.redirect'),
+            'scope' => 'read:user user:email'
+        ];
+
+        $url = 'https://github.com/login/oauth/authorize?'
+            . http_build_query($params);
+
+        return redirect()->away($url);
+    }
+
+
+    public function handleGithubCallback(Request $request)
+    {
+        $code = $request->query('code');
+
+        // exchange code for access token
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://github.com/login/oauth/access_token',
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'client_id' => config('services.github.client_id'),
+                'client_secret' => config('services.github.client_secret'),
+                'code' => $code,
+                'redirect_uri' => config('services.github.redirect'),
+            ]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json',
+            ],
+        ]);
+
+        $response = curl_exec($ch);
+        $tokenData = json_decode($response, true);
+        $accessToken = $tokenData['access_token'];
+
+
+
+
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://api.github.com/user',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $accessToken,
+                'Accept: application/vnd.github+json',
+                'X-GitHub-Api-Version: 2022-11-28',
+                'User-Agent: Laravel-Appointment-System',
+            ],
+        ]);
+
+        $userResponse = curl_exec($ch);
+        $githubUser = json_decode($userResponse, true);
+        print_r($githubUser);
+
+
+
+
+        // get gitHub email addresses
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://api.github.com/user/emails',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $accessToken,
+                'Accept: application/vnd.github+json',
+                'X-GitHub-Api-Version: 2022-11-28',
+                'User-Agent: Laravel-Appointment-System',
+            ],
+        ]);
+
+        $emailResponse = curl_exec($ch);
+        print_r($emailResponse);
+        $githubEmails = json_decode($emailResponse, true);
+
+        $verifiedEmail = collect($githubEmails)->first(function ($email) {
+            return $email['primary'] && $email['verified'];
+        });
+
+        $email = $verifiedEmail['email'];
+
+  
+        $admin = Admin::where('github_id', $githubUser['id'])->first();
+
+        if (!$admin) {
+            $admin = Admin::where('email', $githubUser['email'])->first();
+
+            if ($admin) {
+                $admin->github_id = $githubUser['id'];
+                $admin->save();
+            }
+        }
+
+     
+        if (!$admin) {
+            $admin = Admin::create([
+                'name' => $githubUser['name'] ?? $githubUser['login'],
+                'email' => $email,
+                'github_id' => $githubUser['id'],
+                'password' => Hash::make(Str::random(40)),
+            ]);
+        }
+
+        // Login admin
+        Auth::guard('admin')->login($admin);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
+    }
+
 }
 
 

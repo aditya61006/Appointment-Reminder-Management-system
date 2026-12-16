@@ -10,9 +10,10 @@ class Admin extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password', 
+        'password',
         'avatar',
         'google_id',
+        'github_id',
     ];
 
     protected $hidden = [

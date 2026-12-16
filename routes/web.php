@@ -85,3 +85,5 @@ Route::middleware('admin')->group(function (){
     Route::get('/auth/google', [AdminController::class, 'redirectToGoogle'])->name('google.login');
     Route::get('/auth/google/callback',[AdminController::class, 'handleGoogleCallback'])->name('google.callback');
 
+    Route::get('/auth/github',[AdminController::class,'redirectToGithub'])->name('github.login');
+    Route::get('/auth/github/callback',[AdminController::class,'handleGithubCallback'])->name('github.callback');
