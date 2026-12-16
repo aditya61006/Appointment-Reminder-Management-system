@@ -297,33 +297,6 @@ class AdminController extends Controller
         $githubUser = json_decode($userResponse, true);
         print_r($githubUser);
 
-
-
-
-        // get gitHub email addresses
-        $ch = curl_init();
-
-        curl_setopt_array($ch, [
-            CURLOPT_URL => 'https://api.github.com/user/emails',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $accessToken,
-                'Accept: application/vnd.github+json',
-                'X-GitHub-Api-Version: 2022-11-28',
-                'User-Agent: Laravel-Appointment-System',
-            ],
-        ]);
-
-        $emailResponse = curl_exec($ch);
-        print_r($emailResponse);
-        $githubEmails = json_decode($emailResponse, true);
-
-        $verifiedEmail = collect($githubEmails)->first(function ($email) {
-            return $email['primary'] && $email['verified'];
-        });
-
-        $email = $verifiedEmail['email'];
-
   
         $admin = Admin::where('github_id', $githubUser['id'])->first();
 
@@ -339,8 +312,8 @@ class AdminController extends Controller
      
         if (!$admin) {
             $admin = Admin::create([
-                'name' => $githubUser['name'] ?? $githubUser['login'],
-                'email' => $email,
+                'name' => $githubUser['name'],
+                'email' => $githubUser['email'],
                 'github_id' => $githubUser['id'],
                 'password' => Hash::make(Str::random(40)),
             ]);
