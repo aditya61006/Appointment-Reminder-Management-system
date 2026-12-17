@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\GoogleCalendarController;
+use App\Http\Controllers\MicrosoftController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
@@ -89,3 +90,6 @@ Route::middleware('admin')->group(function (){
 
     Route::get('/auth/github',[AdminController::class,'redirectToGithub'])->name('github.login');
     Route::get('/auth/github/callback',[AdminController::class,'handleGithubCallback'])->name('github.callback');
+
+    Route::get('/auth/microsoft', [MicrosoftController::class, 'redirectToMicrosoft'])->name('microsoft.login');
+    Route::get('/auth/microsoft/callback', [MicrosoftController::class, 'handleMicrosoftCallback'])->name('microsoft.callback');

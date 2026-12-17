@@ -130,6 +130,10 @@
                     <i class="bi bi-github me-2"></i>
                     Sign in with GitHub
                 </a>
+                <a href="{{ route('microsoft.login') }}" class="btn btn-outline-dark w-100 mb-3">
+                    <i class="bi bi-microsoft"></i>
+                    Sign in with Microsoft
+                </a>
                 <div class="text-center mt-3">
                     Don't have an account?
                     <a href="{{ route('admin.register') }}">Register</a>
