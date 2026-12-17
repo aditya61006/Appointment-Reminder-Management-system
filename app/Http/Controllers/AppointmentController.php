@@ -35,13 +35,11 @@ class AppointmentController extends Controller
                     $q->where('customer_name', 'like', "%{$search}%")
                         ->orWhere('customer_email', 'like', "{$search}");
                 });
-            })
-
-            ->when($status, function ($query) use ($status) {
+            })->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
-            })->latest()->paginate()->withQueryString();
-
-        return view('admin.appointments.index', compact('appointments'));
+            })->orderBy($sort,$direction)->paginate(10)->withQueryString();
+            
+        return view('admin.appointments.index',compact('appointments'));
     }
     public function create(){
          return view('admin.appointments.create');

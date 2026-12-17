@@ -122,7 +122,18 @@ class GoogleCalendarController extends Controller
 
     $data = $response->json();
 
-    $token->update([
+        if (!$response->successful() || !isset($data['access_token'])) {
+            \Log::error('Google token refresh failed', [
+                'status' => $response->status(),
+                'error' => $data['error'] ?? 'Unknown error',
+                'description' => $data['error_description'] ?? null,
+            ]);
+
+            return null;
+        }
+
+
+        $token->update([
         'access_token' => $data['access_token'],
         'expires_at' => now()->addSeconds($data['expires_in']),
     ]);

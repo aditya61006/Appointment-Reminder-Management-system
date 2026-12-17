@@ -63,7 +63,7 @@ class SettingsController extends Controller
     }
     public function deleteProfile(Request $request)
     {
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::guard('admin')->user();  
 
         Auth::guard('admin')->logout();
 

@@ -38,11 +38,39 @@
                             <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                         </select>
                     </div>
+                    <div class="row g-3 mt-1">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Sort By</label>
+                            <select name="sort" class="form-select">
+                                <option value="created_at" {{ request('sort', 'created_at') == 'created_at' ? 'selected' : '' }}>Created Date
+                                </option>
+                                <option value="customer_name" {{ request('sort') == 'customer_name' ? 'selected' : '' }}>Customer Name
+                                </option>
+                                <option value="appointment_date" {{ request('sort') == 'appointment_date' ? 'selected' : '' }}>Appointment
+                                    Date</option>
+                                <option value="appointment_time" {{ request('sort') == 'appointment_time' ? 'selected' : '' }}>Appointment
+                                    Time</option>
+                                <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Direction</label>
+                            <select name="direction" class="form-select">
+                                <option value="asc" {{ request('direction') == 'asc' ? 'selected' : '' }}>Ascending (A-Z / Oldest)</option>
+                                <option value="desc" {{ request('direction', 'desc') == 'desc' ? 'selected' : '' }}>Descending (Z-A / Newest)
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
                     <div class="col-md-3 d-flex gap-2">
                         <button type="submit" class="btn btn-primary flex-grow-1">Apply filters</button>
                         <a href="{{ route('admin.appointments.index') }}" class="btn btn-outline-secondary">Reset</a>
                     </div>
                 </div>
+
             </form>
         </div>
     </section>
