@@ -459,7 +459,7 @@
                     </div>
                     <form action="{{ route('admin.logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Log out</button>
                     </form>
                 </header>
 

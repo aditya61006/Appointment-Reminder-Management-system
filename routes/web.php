@@ -80,6 +80,8 @@ Route::middleware('admin')->group(function (){
     Route::put('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
     Route::put('/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
     Route::put('/admin/settings/password', [SettingsController::class, 'updatePassword'])->name('admin.settings.password');
+
+    Route::delete('/admin/profile/delete',[SettingsController::class,'deleteProfile'])->name('admin.profile.delete');
     });
     
     Route::get('/auth/google', [AdminController::class, 'redirectToGoogle'])->name('google.login');

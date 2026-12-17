@@ -109,7 +109,26 @@
                 </form>
             </div>
         </div>
+            <hr class="my-4">
 
+            <div class="mt-4">
+                <h5 class="text-danger">Delete Account</h5>
+                <p class="text-muted">
+                    Permanently delete your admin account and profile information.
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <form action="{{ route('admin.profile.delete') }}" method="POST"
+                onsubmit="return confirm('Are you sure you want to permanently delete your profile?');">
+
+                @csrf
+                @method('DELETE')
+
+                <button type="submit" class="btn btn-danger">
+                    Delete My Profile
+                </button>
+            </form>
     </div>
 
 @endsection

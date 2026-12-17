@@ -55,6 +55,10 @@
                     <i class="bi bi-google me-2"></i>
                     Continue with Google
                 </a>
+                <a href="{{ route('github.login') }}" class="btn btn-outline-dark w-100 mt-2">
+                    <i class="bi bi-github me-2"></i>
+                    Sign up with GitHub
+                </a>
             </form>
 
             <div class="text-center mt-3">

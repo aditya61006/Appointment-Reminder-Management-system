@@ -8,10 +8,27 @@ use Illuminate\Support\Facades\App;
 use App\Http\Controllers\GoogleCalendarController;
 class AppointmentController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request) 
     {
         $search = $request->search;
         $status = $request->status;
+        $sort = $request->sort ?? 'created_at';
+        $direction = $request->direction ?? 'desc';
+        $allowedSorts = [
+            'created_at',
+            'customer_name',
+            'appointment_date',
+            'appointment_time',
+            'status'
+        ];
+
+        if (!in_array($sort, $allowedSorts)) {
+            $sort = 'created_at';
+        }
+
+        if (!in_array($direction, ['asc','desc'])) {
+            $direction = 'desc';
+        }
 
         $appointments = Appointment::query()->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {

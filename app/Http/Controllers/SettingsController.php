@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+
 class SettingsController extends Controller
 {
     public function index(){
@@ -60,7 +61,22 @@ class SettingsController extends Controller
 
         return back()->with('success', 'Password changed successfully!');
     }
+    public function deleteProfile(Request $request)
+    {
+        $admin = Auth::guard('admin')->user();
+
+        Auth::guard('admin')->logout();
+
+        $admin->delete();
 
     
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login')
+            ->with('success', 'Your profile has been deleted successfully.');
+    }
+
+        
 }
 
